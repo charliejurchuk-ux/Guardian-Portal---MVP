@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guardian Portal MVP</title>
+  <style>
+    :root{
+      --bg:#0f172a;
+      --panel:#111827;
+      --card:#1f2937;
+      --muted:#94a3b8;
+      --text:#f8fafc;
+      --line:#334155;
+      --accent:#38bdf8;
+      --good:#22c55e;
+      --warn:#f59e0b;
+      --bad:#ef4444;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: Inter, Arial, sans-serif;
+      background:linear-gradient(180deg,#0b1220,#111827);
+      color:var(--text);
+    }
+    .topbar{
+      padding:20px 28px;
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      position:sticky;
+      top:0;
+      background:rgba(15,23,42,.95);
+      backdrop-filter: blur(10px);
+      z-index:20;
+    }
+    .brand h1{margin:0;font-size:28px}
+    .brand p{margin:6px 0 0;color:var(--muted);font-size:14px}
+    .pill{
+      border:1px solid var(--line);
+      color:var(--muted);
+      padding:8px 12px;
+      border-radius:999px;
+      font-size:13px;
+    }
+    .wrap{
+      display:grid;
+      grid-template-columns: 320px 1fr;
+      gap:18px;
+      padding:18px;
+    }
+    .panel,.card{
+      background:rgba(17,24,39,.96);
+      border:1px solid var(--line);
+      border-radius:18px;
+      box-shadow:0 10px 30px rgba(0,0,0,.2);
+    }
+    .panel{padding:18px;height:calc(100vh - 110px);overflow:auto;position:sticky;top:92px}
+    .main{display:grid;gap:18px}
+    .grid-2{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+    .card{padding:18px}
+    h2,h3,h4{margin:0 0 12px}
+    .muted{color:var(--muted)}
+    label{display:block;font-size:13px;color:#cbd5e1;margin:10px 0 6px}
+    input,select,textarea,button{
+      width:100%;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background:#0b1220;
+      color:var(--text);
+      padding:11px 12px;
+      font:inherit;
+    }
+    textarea{min-height:90px;resize:vertical}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+    button{
+      cursor:pointer;
+      background:linear-gradient(135deg,#0ea5e9,#2563eb);
+      border:none;
+      font-weight:700;
+    }
+    button.secondary{
+      background:#0b1220;
+      border:1px solid var(--line);
+      font-weight:600;
+    }
+    .employee-card{
+      padding:14px;
+      border:1px solid var(--line);
+      border-radius:14px;
+      margin-top:10px;
+      background:#0b1220;
+      cursor:pointer;
+    }
+    .employee-card.active{outline:2px solid var(--accent)}
+    .employee-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .light{width:13px;height:13px;border-radius:50%;display:inline-block;box-shadow:0 0 18px currentColor}
+    .green{color:var(--good);background:var(--good)}
+    .yellow{color:var(--warn);background:var(--warn)}
+    .red{color:var(--bad);background:var(--bad)}
+    .metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .metric{
+      border:1px solid var(--line);
+      background:#0b1220;
+      border-radius:14px;
+      padding:14px;
+    }
+    .metric .big{font-size:26px;font-weight:800;margin-top:6px}
+    .timeline{display:grid;gap:10px;max-height:410px;overflow:auto}
+    .event{border-left:4px solid var(--accent);padding:12px 12px 12px 14px;background:#0b1220;border-radius:12px}
+    .event small{color:var(--muted)}
+    .status-box{
+      border-radius:16px;
+      padding:16px;
+      border:1px solid var(--line);
+      background:#0b1220;
+    }
+    .recommendation{padding:12px;border-radius:12px;background:#082f49;border:1px solid #0ea5e9;color:#e0f2fe;margin-top:10px}
+    .checklist{display:grid;gap:10px;margin-top:12px}
+    .check{
+      display:flex;justify-content:space-between;gap:12px;align-items:center;
+      border:1px solid var(--line);padding:12px;border-radius:12px;background:#0b1220;
+    }
+    .tag{padding:5px 9px;border-radius:999px;font-size:12px;font-weight:700}
+    .tag.good{background:rgba(34,197,94,.15);color:#86efac}
+    .tag.warn{background:rgba(245,158,11,.15);color:#fcd34d}
+    .tag.bad{background:rgba(239,68,68,.15);color:#fca5a5}
+    .footer-note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.45}
+    .inline-actions{display:flex;gap:10px;margin-top:12px}
+    .inline-actions button{width:auto;padding:10px 14px}
+    .calc-box{background:#0b1220;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+    .calc-result{font-size:15px;line-height:1.7}
+    .kbd{font-family:monospace;background:#020617;padding:2px 6px;border-radius:6px;border:1px solid var(--line)}
+    @media (max-width: 1100px){
+      .wrap{grid-template-columns:1fr}
+      .panel{position:static;height:auto}
+      .grid-2,.metric-grid,.row,.row-3{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <h1>Guardian Portal MVP</h1>
+      <p>Employment discipline workflow + remedies calculator prototype</p>
+    </div>
+    <div class="pill">Functional MVP • local browser storage</div>
+  </div>
+
+  <div class="wrap">
+    <aside class="panel">
+      <h3>Employee Directory</h3>
+      <p class="muted">Create records, log incidents, and track progressive discipline.</p>
+
+      <label>Employee name</label>
+      <input id="empName" placeholder="e.g., Jordan Smith" />
+
+      <div class="row">
+        <div>
+          <label>Role</label>
+          <input id="empRole" placeholder="Sales Associate" />
+        </div>
+        <div>
+          <label>Age</label>
+          <input id="empAge" type="number" placeholder="34" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Start date</label>
+          <input id="empStart" type="date" />
+        </div>
+        <div>
+          <label>Weekly pay ($)</label>
+          <input id="empWeeklyPay" type="number" placeholder="1200" />
+        </div>
+      </div>
+
+      <label>Contract type</label>
+      <select id="empContractType">
+        <option value="indefinite">Indefinite</option>
+        <option value="fixed">Fixed-term</option>
+      </select>
+
+      <div class="inline-actions">
+        <button onclick="addEmployee()">Add Employee</button>
+        <button class="secondary" onclick="seedDemo()">Load Demo</button>
+      </div>
+
+      <div class="inline-actions">
+        <button class="secondary" onclick="exportData()">Export JSON</button>
+        <button class="secondary" onclick="clearAllData()">Reset</button>
+      </div>
+
+      <hr style="border-color:var(--line);margin:18px 0">
+      <div id="employeeList"></div>
+    </aside>
+
+    <main class="main">
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+          <div>
+            <h2 id="selectedTitle">Select or create an employee</h2>
+            <div class="muted" id="selectedSubtitle">No employee selected</div>
+          </div>
+          <div id="statusBadge" class="pill">Status unavailable</div>
+        </div>
+
+        <div class="metric-grid" style="margin-top:16px">
+          <div class="metric"><div class="muted">Incidents</div><div class="big" id="metricIncidents">0</div></div>
+          <div class="metric"><div class="muted">Warnings</div><div class="big" id="metricWarnings">0</div></div>
+          <div class="metric"><div class="muted">Training Steps</div><div class="big" id="metricTraining">0</div></div>
+          <div class="metric"><div class="muted">Cause Risk</div><div class="big" id="metricRisk">0%</div></div>
+        </div>
+      </section>
+
+      <section class="grid-2">
+        <div class="card">
+          <h3>Incident Logger</h3>
+          <p class="muted">Designed to support documentation, corrective action, and timing.</p>
+
+          <div class="row-3">
+            <div>
+              <label>Date</label>
+              <input id="incidentDate" type="date" />
+            </div>
+            <div>
+              <label>Category</label>
+              <select id="incidentCategory">
+                <option>Misconduct</option>
+                <option>Performance</option>
+                <option>Attendance</option>
+                <option>Insubordination</option>
+                <option>Policy breach</option>
+              </select>
+            </div>
+            <div>
+              <label>Severity</label>
+              <select id="incidentSeverity">
+                <option value="1">Low</option>
+                <option value="2">Moderate</option>
+                <option value="3">High</option>
+                <option value="4">Critical</option>
+              </select>
+            </div>
+          </div>
+
+          <label>Description</label>
+          <textarea id="incidentDescription" placeholder="Describe the incident, facts observed, and evidence collected."></textarea>
+
+          <div class="row">
+            <div>
+              <label>Manager response</label>
+              <select id="incidentResponse">
+                <option>Coaching conversation</option>
+                <option>Verbal warning</option>
+                <option>Written warning</option>
+                <option>Performance improvement plan</option>
+                <option>Suspension</option>
+                <option>Recommended legal review</option>
+              </select>
+            </div>
+            <div>
+              <label>Improvement support offered?</label>
+              <select id="incidentTraining">
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="inline-actions">
+            <button onclick="addIncident()">Log Incident</button>
+          </div>
+          <div class="footer-note">This MVP is educational. It does not decide legality and should not replace HR or legal review.</div>
+        </div>
+
+        <div class="card">
+          <h3>Compliance Engine</h3>
+          <div class="status-box">
+            <div style="display:flex;align-items:center;gap:12px">
+              <span id="statusLight" class="light green"></span>
+              <div>
+                <strong id="statusLabel">Green</strong>
+                <div class="muted" id="statusSummary">No active compliance concerns.</div>
+              </div>
+            </div>
+            <div class="recommendation" id="recommendationBox">Next step guidance will appear here.</div>
+            <div class="checklist" id="checklist"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid-2">
+        <div class="card">
+          <h3>Discipline Timeline</h3>
+          <div class="timeline" id="timeline"></div>
+        </div>
+
+        <div class="card">
+          <h3>Remedies Calculator</h3>
+          <p class="muted">Simplified estimate for prototype purposes only.</p>
+
+          <div class="row">
+            <div>
+              <label>Years of service</label>
+              <input id="calcYears" type="number" step="0.1" placeholder="3" />
+            </div>
+            <div>
+              <label>Age</label>
+              <input id="calcAge" type="number" placeholder="40" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Weekly pay ($)</label>
+              <input id="calcWeeklyPay" type="number" placeholder="1200" />
+            </div>
+            <div>
+              <label>Employment level</label>
+              <select id="calcCharacter">
+                <option value="1">Entry / operational</option>
+                <option value="2">Skilled / specialist</option>
+                <option value="3">Manager / executive</option>
+              </select>
+            </div>
+          </div>
+
+          <label>Termination pathway</label>
+          <select id="calcPath">
+            <option value="without">Without cause</option>
+            <option value="forcause">For cause alleged</option>
+            <option value="fixed">Fixed-term breach</option>
+          </select>
+
+          <div class="inline-actions">
+            <button onclick="calculateRemedies()">Calculate</button>
+            <button class="secondary" onclick="prefillFromEmployee()">Use Selected Employee</button>
+          </div>
+
+          <div class="calc-box">
+            <div class="calc-result" id="calcResult">
+              Enter employee details to estimate statutory notice, rough common law exposure, and total payout range.
+            </div>
+          </div>
+          <div class="footer-note">
+            Built on rough prototype logic only. Real notice and damages depend on legislation, contract wording, mitigation, jurisdiction, and legal findings.
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+<script>
+const STORAGE_KEY = 'guardian_portal_mvp_v1';
+let state = loadState();
+let selectedEmployeeId = state.selectedEmployeeId || null;
+
+function loadState(){
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { employees: [], selectedEmployeeId: null };
+  } catch(e){
+    return { employees: [], selectedEmployeeId: null };
+  }
+}
+
+function saveState(){
+  state.selectedEmployeeId = selectedEmployeeId;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  render();
+}
+
+function daysBetween(a,b){
+  const ms = Math.abs(new Date(a) - new Date(b));
+  return Math.round(ms / (1000*60*60*24));
+}
+
+function yearsFromDate(dateStr){
+  if(!dateStr) return 0;
+  return (new Date() - new Date(dateStr)) / (1000*60*60*24*365.25);
+}
+
+function addEmployee(){
+  const name = document.getElementById('empName').value.trim();
+  if(!name) return alert('Enter an employee name.');
+  const employee = {
+    id: crypto.randomUUID(),
+    name,
+    role: document.getElementById('empRole').value.trim(),
+    age: Number(document.getElementById('empAge').value || 0),
+    startDate: document.getElementById('empStart').value,
+    weeklyPay: Number(document.getElementById('empWeeklyPay').value || 0),
+    contractType: document.getElementById('empContractType').value,
+    incidents: []
+  };
+  state.employees.unshift(employee);
+  selectedEmployeeId = employee.id;
+  document.getElementById('empName').value='';
+  document.getElementById('empRole').value='';
+  document.getElementById('empAge').value='';
+  document.getElementById('empStart').value='';
+  document.getElementById('empWeeklyPay').value='';
+  saveState();
+}
+
+function getSelectedEmployee(){
+  return state.employees.find(e => e.id === selectedEmployeeId) || null;
+}
+
+function severityLabel(n){
+  return ['','Low','Moderate','High','Critical'][Number(n)] || 'Low';
+}
+
+function addIncident(){
+  const emp = getSelectedEmployee();
+  if(!emp) return alert('Select an employee first.');
+  const description = document.getElementById('incidentDescription').value.trim();
+  if(!description) return alert('Add an incident description.');
+  emp.incidents.unshift({
+    id: crypto.randomUUID(),
+    date: document.getElementById('incidentDate').value || new Date().toISOString().slice(0,10),
+    category: document.getElementById('incidentCategory').value,
+    severity: Number(document.getElementById('incidentSeverity').value),
+    description,
+    response: document.getElementById('incidentResponse').value,
+    training: document.getElementById('incidentTraining').value === 'yes'
+  });
+  document.getElementById('incidentDescription').value = '';
+  saveState();
+}
+
+function computeCompliance(emp){
+  if(!emp) {
+    return {
+      incidents:0,warnings:0,training:0,risk:0,color:'green',label:'Green',summary:'No active compliance concerns.',
+      rec:'Select an employee to begin documentation.',
+      checklist:[
+        ['Incident documented', false],
+        ['Warning or coaching issued', false],
+        ['Opportunity to improve provided', false],
+        ['Escalation record exists', false]
+      ]
+    };
+  }
+  const incidents = emp.incidents || [];
+  const warnings = incidents.filter(i => /warning|suspension/i.test(i.response)).length;
+  const training = incidents.filter(i => i.training || /coaching|performance improvement/i.test(i.response)).length;
+  const highSeverity = incidents.filter(i => i.severity >= 3).length;
+  const recentIncidents = incidents.filter(i => daysBetween(i.date, new Date()) <= 45).length;
+  const escalation = incidents.some(i => /written warning|performance improvement plan|suspension|legal review/i.test(i.response));
+  const documented = incidents.length > 0;
+  const improvedOpportunity = training > 0;
+  let risk = Math.min(95, highSeverity*18 + warnings*10 + recentIncidents*6 + (escalation?12:0));
+  if(documented && warnings && improvedOpportunity) risk += 8;
+  risk = Math.min(95, Math.max(0, risk));
+
+  let color='green', label='Green', summary='No active compliance concerns.', rec='Continue normal monitoring and document any future issues promptly.';
+  if(incidents.length === 0){
+    rec = 'No disciplinary record yet. Start with fact-based incident logging if concerns arise.';
+  } else if((warnings === 0 || training === 0) && highSeverity < 2) {
+    color='yellow'; label='Yellow';
+    summary='Issues exist, but documentation or corrective steps appear incomplete.';
+    rec='Recommended next step: document coaching, provide training, and issue a clear written warning before considering stronger action.';
+  } else if((warnings >= 1 && training >= 1 && escalation) || highSeverity >= 2){
+    color='red'; label='Red';
+    summary='Escalated pattern detected. Legal review recommended before termination action.';
+    rec='Recommended next step: verify evidence, confirm consistency, review contract terms, and obtain HR/legal sign-off before alleging cause.';
+  }
+
+  return {
+    incidents,
+    warnings,
+    training,
+    risk,
+    color,
+    label,
+    summary,
+    rec,
+    checklist:[
+      ['Incident documented', documented],
+      ['Warning or coaching issued', warnings > 0 || incidents.some(i => /coaching/i.test(i.response))],
+      ['Opportunity to improve provided', improvedOpportunity],
+      ['Escalation record exists', escalation]
+    ]
+  };
+}
+
+function renderEmployeeList(){
+  const container = document.getElementById('employeeList');
+  container.innerHTML = '';
+  if(state.employees.length === 0){
+    container.innerHTML = '<p class="muted">No employees yet. Add one or load the demo.</p>';
+    return;
+  }
+  state.employees.forEach(emp => {
+    const c = computeCompliance(emp);
+    const div = document.createElement('div');
+    div.className = 'employee-card' + (emp.id === selectedEmployeeId ? ' active' : '');
+    div.onclick = () => { selectedEmployeeId = emp.id; saveState(); };
+    div.innerHTML = `
+      <div class="employee-head">
+        <div>
+          <strong>${emp.name}</strong>
+          <div class="muted" style="font-size:13px">${emp.role || 'No role set'}</div>
+        </div>
+        <span class="light ${c.color}"></span>
+      </div>
+      <div class="muted" style="font-size:12px;margin-top:8px">${emp.incidents.length} logged item(s) • Risk ${c.risk}%</div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function renderSelected(){
+  const emp = getSelectedEmployee();
+  const title = document.getElementById('selectedTitle');
+  const subtitle = document.getElementById('selectedSubtitle');
+  const badge = document.getElementById('statusBadge');
+  const timeline = document.getElementById('timeline');
+  const checklist = document.getElementById('checklist');
+  const statusLight = document.getElementById('statusLight');
+  const statusLabel = document.getElementById('statusLabel');
+  const statusSummary = document.getElementById('statusSummary');
+  const recommendationBox = document.getElementById('recommendationBox');
+  const c = computeCompliance(emp);
+
+  document.getElementById('metricIncidents').textContent = emp ? emp.incidents.length : 0;
+  document.getElementById('metricWarnings').textContent = emp ? c.warnings : 0;
+  document.getElementById('metricTraining').textContent = emp ? c.training : 0;
+  document.getElementById('metricRisk').textContent = `${c.risk}%`;
+
+  if(!emp){
+    title.textContent = 'Select or create an employee';
+    subtitle.textContent = 'No employee selected';
+    badge.textContent = 'Status unavailable';
+    timeline.innerHTML = '<div class="muted">No timeline to show.</div>';
+    checklist.innerHTML = '';
+    statusLight.className = 'light green';
+    statusLabel.textContent = 'Green';
+    statusSummary.textContent = c.summary;
+    recommendationBox.textContent = c.rec;
+    return;
+  }
+
+  const years = yearsFromDate(emp.startDate);
+  title.textContent = emp.name;
+  subtitle.textContent = `${emp.role || 'Role not set'} • ${years ? years.toFixed(1) : '0.0'} years service • ${emp.contractType} contract`;
+  badge.textContent = `${c.label} status`;
+  badge.style.color = c.color === 'red' ? '#fecaca' : c.color === 'yellow' ? '#fde68a' : '#bbf7d0';
+  badge.style.borderColor = c.color === 'red' ? '#7f1d1d' : c.color === 'yellow' ? '#78350f' : '#14532d';
+  badge.style.background = c.color === 'red' ? 'rgba(127,29,29,.25)' : c.color === 'yellow' ? 'rgba(120,53,15,.25)' : 'rgba(20,83,45,.25)';
+  statusLight.className = `light ${c.color}`;
+  statusLabel.textContent = c.label;
+  statusSummary.textContent = c.summary;
+  recommendationBox.textContent = c.rec;
+
+  checklist.innerHTML = c.checklist.map(([label, ok]) => `
+    <div class="check">
+      <div>${label}</div>
+      <span class="tag ${ok ? 'good' : 'warn'}">${ok ? 'Complete' : 'Missing'}</span>
+    </div>
+  `).join('');
+
+  const events = [...emp.incidents].sort((a,b)=> new Date(b.date)-new Date(a.date));
+  timeline.innerHTML = events.length ? events.map(i => `
+    <div class="event">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+        <strong>${i.category} • ${severityLabel(i.severity)}</strong>
+        <small>${i.date}</small>
+      </div>
+      <div style="margin-top:8px">${i.description}</div>
+      <small style="display:block;margin-top:8px">Response: ${i.response} ${i.training ? '• Improvement support documented' : '• No support documented'}</small>
+    </div>
+  `).join('') : '<div class="muted">No incidents logged for this employee.</div>';
+}
+
+function render(){
+  renderEmployeeList();
+  renderSelected();
+}
+
+function estimateESAWeeks(years){
+  return Math.max(1, Math.min(8, Math.floor(years)));
+}
+
+function estimateCommonLawMonths(years, age, character){
+  let months = 1 + years * 0.85;
+  if(age >= 50) months += 2;
+  else if(age >= 40) months += 1;
+  if(character == 2) months += 1;
+  if(character == 3) months += 2;
+  return Math.max(1, Math.min(24, Math.round(months)));
+}
+
+function calculateRemedies(){
+  const years = Number(document.getElementById('calcYears').value || 0);
+  const age = Number(document.getElementById('calcAge').value || 0);
+  const weeklyPay = Number(document.getElementById('calcWeeklyPay').value || 0);
+  const character = Number(document.getElementById('calcCharacter').value || 1);
+  const path = document.getElementById('calcPath').value;
+  if(!weeklyPay || !years) return alert('Enter at least years of service and weekly pay.');
+
+  const esaWeeks = estimateESAWeeks(years);
+  const commonLawMonths = estimateCommonLawMonths(years, age, character);
+  const monthlyPay = weeklyPay * 52 / 12;
+  const esaPay = esaWeeks * weeklyPay;
+  const commonLawPay = commonLawMonths * monthlyPay;
+
+  let text = '';
+  if(path === 'without'){
+    text = `
+      <strong>Estimated statutory minimum:</strong> about <span class="kbd">${esaWeeks} week(s)</span> = <span class="kbd">$${esaPay.toLocaleString()}</span><br>
+      <strong>Prototype common law exposure:</strong> about <span class="kbd">${commonLawMonths} month(s)</span> = <span class="kbd">$${Math.round(commonLawPay).toLocaleString()}</span><br>
+      <strong>Working range:</strong> roughly <span class="kbd">$${esaPay.toLocaleString()}</span> to <span class="kbd">$${Math.round(commonLawPay).toLocaleString()}</span>, subject to contract enforceability and mitigation.
+    `;
+  } else if(path === 'forcause'){
+    text = `
+      <strong>If cause is proven:</strong> notice could be <span class="kbd">$0</span> beyond unpaid entitlements, depending on facts.<br>
+      <strong>If cause fails:</strong> exposure may revert to roughly <span class="kbd">$${Math.round(commonLawPay).toLocaleString()}</span> based on a <span class="kbd">${commonLawMonths}-month</span> prototype estimate.<br>
+      <strong>Practical takeaway:</strong> failed cause allegations can create high litigation risk, so evidence and procedure matter.
+    `;
+  } else {
+    const fixedExposure = Math.round(Math.max(commonLawPay, weeklyPay * 52 * Math.max(0, 1.5 - years*0.1)));
+    text = `
+      <strong>Fixed-term breach flag:</strong> damages may exceed ordinary notice analysis if the contract is breached early.<br>
+      <strong>Prototype exposure estimate:</strong> around <span class="kbd">$${fixedExposure.toLocaleString()}</span> or more depending on remaining term and wording.<br>
+      <strong>Review contract carefully:</strong> this pathway is highly fact-specific and should be escalated.
+    `;
+  }
+
+  document.getElementById('calcResult').innerHTML = text;
+}
+
+function prefillFromEmployee(){
+  const emp = getSelectedEmployee();
+  if(!emp) return alert('Select an employee first.');
+  document.getElementById('calcYears').value = yearsFromDate(emp.startDate).toFixed(1);
+  document.getElementById('calcAge').value = emp.age || '';
+  document.getElementById('calcWeeklyPay').value = emp.weeklyPay || '';
+}
+
+function exportData(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'guardian-portal-data.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function clearAllData(){
+  if(!confirm('Clear all Guardian Portal demo data?')) return;
+  state = { employees: [], selectedEmployeeId: null };
+  selectedEmployeeId = null;
+  saveState();
+}
+
+function seedDemo(){
+  state = {
+    employees: [
+      {
+        id: crypto.randomUUID(),
+        name: 'Avery Chen',
+        role: 'Warehouse Supervisor',
+        age: 46,
+        startDate: '2020-02-10',
+        weeklyPay: 1450,
+        contractType: 'indefinite',
+        incidents: [
+          {
+            id: crypto.randomUUID(),
+            date: '2026-02-06',
+            category: 'Performance',
+            severity: 2,
+            description: 'Repeated order accuracy issues documented in monthly review.',
+            response: 'Coaching conversation',
+            training: true
+          },
+          {
+            id: crypto.randomUUID(),
+            date: '2026-02-27',
+            category: 'Insubordination',
+            severity: 3,
+            description: 'Refused direct instruction during shift handoff and walked off floor.',
+            response: 'Written warning',
+            training: false
+          },
+          {
+            id: crypto.randomUUID(),
+            date: '2026-03-10',
+            category: 'Performance',
+            severity: 3,
+            description: 'Failed improvement targets under documented performance plan.',
+            response: 'Performance improvement plan',
+            training: true
+          }
+        ]
+      },
+      {
+        id: crypto.randomUUID(),
+        name: 'Maya Patel',
+        role: 'Client Success Associate',
+        age: 29,
+        startDate: '2024-08-15',
+        weeklyPay: 980,
+        contractType: 'indefinite',
+        incidents: []
+      }
+    ],
+    selectedEmployeeId: null
+  };
+  selectedEmployeeId = state.employees[0].id;
+  saveState();
+}
+
+document.getElementById('incidentDate').value = new Date().toISOString().slice(0,10);
+render();
+</script>
+</body>
+</html>
